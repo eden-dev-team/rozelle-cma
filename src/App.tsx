@@ -79,20 +79,24 @@ function App() {
     };
   }, []);
 
-  if (loading) return <Spinner />;
-  if (error || !report) return <ErrorState message={error ?? "No data"} />;
-
-  const { subject, comparables, valuation, suburb, market } = report;
-
-  // Stats for the comparables table
-  const adjPrices = comparables.map((c) => c.adjustedPrice).sort((a, b) => a - b);
+  // Stats for the comparables table. This hook MUST run on every render to
+  // obey the Rules of Hooks, so it lives BEFORE any early return and guards
+  // against a null report internally. (Previously it sat after the loading/error
+  // returns, which caused React error #310 -> blank page once data arrived.)
   const compStats = useMemo(() => {
+    if (!report) return null;
+    const adjPrices = report.comparables.map((c) => c.adjustedPrice).sort((a, b) => a - b);
     const min = adjPrices[0];
     const max = adjPrices[adjPrices.length - 1];
     const avg = Math.round(adjPrices.reduce((s, n) => s + n, 0) / adjPrices.length);
     const med = adjPrices[Math.floor(adjPrices.length / 2)];
     return { min, max, avg, med };
-  }, [adjPrices]);
+  }, [report]);
+
+  if (loading) return <Spinner />;
+  if (error || !report || !compStats) return <ErrorState message={error ?? "No data"} />;
+
+  const { subject, comparables, valuation, suburb, market } = report;
 
   return (
     <div className="app">

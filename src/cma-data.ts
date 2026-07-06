@@ -25,6 +25,8 @@ export interface SubjectProperty {
   postcode: string;
   specs: PropertySpecs;
   features: string[];
+  description?: string;
+  imageUrl?: string;
   lastSale?: SaleRecord;
   saleHistory: SaleRecord[];
   council: string;
@@ -38,6 +40,7 @@ export interface Comparable extends PropertySpecs {
   saleDate: string;
   salePrice: number;
   distanceKm: number;
+  agent?: string;
   // Adjustment breakdown (relative to subject)
   adjustments: {
     land: number;
@@ -76,6 +79,15 @@ export interface MarketContext {
   narrative: string;
 }
 
+export interface AutomatedEstimate {
+  source: string;
+  low: number;
+  mid: number;
+  high: number;
+  updated: string;
+  confidence: "high" | "medium" | "low";
+}
+
 export interface Valuation {
   low: number;
   median: number;
@@ -84,6 +96,13 @@ export interface Valuation {
   method: string;
   perSqmLand: number;
   perSqmBuilding: number;
+  automatedEstimates?: AutomatedEstimate[];
+}
+
+export interface DataSource {
+  name: string;
+  url: string;
+  note: string;
 }
 
 export interface CMAReport {
@@ -99,4 +118,5 @@ export interface CMAReport {
     narrative: string;
   };
   market: MarketContext;
+  sources: DataSource[];
 }
